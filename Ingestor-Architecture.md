@@ -130,8 +130,11 @@ class InputEnvelope(BaseModel):
 | `FileConnector` | file | Watches `/data/incoming` for CSV/Excel files | N/A | Every 5 s (FILE_POLL_INTERVAL) |
 | `TagoConnector` | tago | Tago.io energy API (hourly/daily) | Per-device token header | Every 1 hr (TAGO_POLL_INTERVAL) |
 | `AirbeldConnector` | airbeld | Airbeld environmental/weather sensors | OAuth email/password | Every 12 hr (AIRBELD_POLL_INTERVAL) |
+| `OpenMeteoConnector` | openmeteo | Open-Meteo 7-day hourly weather forecast API | None | Every 1 hr (`schedule_seconds`) |
 | `FusionSolarConnector` | fusionsolar | Huawei FusionSolar PV station API | Username/system code | Every 1 hr (FUSIONSOLAR_POLL_INTERVAL) |
 | `HttpConnector` | http | Generic REST API (base class for API connectors) | Bearer, API key, OAuth | N/A (base class) |
+
+`FileConnector` also performs format detection before generic CSV/XLSX processing. Delaval Milking Performance exports are auto-detected, normalized into daily dairy rows, and then passed through the standard `dairy_production` pipeline using the dedicated `delaval_dairy_production` mapping.
 
 ### 4. PipelineRunner (`pipeline_runner.py`)
 

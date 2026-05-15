@@ -159,14 +159,17 @@ CREATE TABLE fact_energy_hourly (
     source_batch_id     UUID REFERENCES ingest_batch(batch_id),
     source_api_endpoint TEXT,
     source_device_id    VARCHAR(64),                   -- External device ID string
+    datasource_id       INTEGER REFERENCES datasource(id),
     ingested_at         TIMESTAMPTZ DEFAULT NOW(),
     created_at          TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(source_batch_id, ts)
+    UNIQUE(source_batch_id, ts),
+    UNIQUE(datasource_id, ts)
 );
 
 CREATE INDEX idx_energy_hourly_ts     ON fact_energy_hourly(ts);
 CREATE INDEX idx_energy_hourly_source ON fact_energy_hourly(source_type, source_device_id);
 CREATE INDEX idx_energy_hourly_batch  ON fact_energy_hourly(source_batch_id);
+CREATE INDEX idx_energy_hourly_datasource ON fact_energy_hourly(datasource_id);
 ```
 
 ### fact_energy_daily
@@ -182,14 +185,17 @@ CREATE TABLE fact_energy_daily (
     source_batch_id     UUID REFERENCES ingest_batch(batch_id),
     source_api_endpoint TEXT,
     source_device_id    VARCHAR(64),
+    datasource_id       INTEGER REFERENCES datasource(id),
     ingested_at         TIMESTAMPTZ DEFAULT NOW(),
     created_at          TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(source_batch_id, ts)
+    UNIQUE(source_batch_id, ts),
+    UNIQUE(datasource_id, ts)
 );
 
 CREATE INDEX idx_energy_daily_ts     ON fact_energy_daily(ts);
 CREATE INDEX idx_energy_daily_source ON fact_energy_daily(source_type, source_device_id);
 CREATE INDEX idx_energy_daily_batch  ON fact_energy_daily(source_batch_id);
+CREATE INDEX idx_energy_daily_datasource ON fact_energy_daily(datasource_id);
 ```
 
 ### environmental_metrics
@@ -213,14 +219,17 @@ CREATE TABLE environmental_metrics (
     source_batch_id        UUID REFERENCES ingest_batch(batch_id),
     source_api_endpoint    TEXT,
     source_device_id       VARCHAR(64),
+    datasource_id          INTEGER REFERENCES datasource(id),
     ingested_at            TIMESTAMPTZ DEFAULT NOW(),
     created_at             TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(source_batch_id, timestamp)
+    UNIQUE(source_batch_id, timestamp),
+    UNIQUE(datasource_id, timestamp)
 );
 
 CREATE INDEX idx_env_metrics_timestamp ON environmental_metrics(timestamp);
 CREATE INDEX idx_env_metrics_source    ON environmental_metrics(source_type, source_device_id);
 CREATE INDEX idx_env_metrics_batch     ON environmental_metrics(source_batch_id);
+CREATE INDEX idx_env_metrics_datasource ON environmental_metrics(datasource_id);
 ```
 
 ### dairy_production
@@ -242,12 +251,61 @@ CREATE TABLE dairy_production (
     source_batch_id           UUID REFERENCES ingest_batch(batch_id),
     source_api_endpoint       TEXT,
     source_device_id          VARCHAR(64),
+    datasource_id             INTEGER REFERENCES datasource(id),
     ingested_at               TIMESTAMPTZ DEFAULT NOW(),
-    created_at                TIMESTAMPTZ DEFAULT NOW()
+    created_at                TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(source_batch_id, production_date),
+    UNIQUE(datasource_id, production_date)
 );
 
 CREATE INDEX idx_dairy_production_date  ON dairy_production(production_date);
-CREATE INDEX idx_dairy_production_batch ON dairy_production(source_batch_id);
+CREATE INDEX idx_dairy_source           ON dairy_production(source_type, source_device_id);
+CREATE INDEX idx_dairy_batch            ON dairy_production(source_batch_id);
+CREATE INDEX idx_dairy_datasource       ON dairy_production(datasource_id);
+
+### fact_weather_forecast
+
+Hourly weather forecast snapshots per site and model run.
+
+```sql
+CREATE TABLE fact_weather_forecast (
+    id                           SERIAL PRIMARY KEY,
+    forecast_run_at              TIMESTAMPTZ NOT NULL,
+    valid_at                     TIMESTAMPTZ NOT NULL,
+    horizon_hours                INTEGER NOT NULL,
+    site_id                      INTEGER NOT NULL REFERENCES site(id),
+    shortwave_radiation_wm2      FLOAT,
+    direct_radiation_wm2         FLOAT,
+    direct_normal_irradiance_wm2 FLOAT,
+    diffuse_radiation_wm2        FLOAT,
+    global_tilted_irradiance_wm2 FLOAT,
+    cloud_cover_pct              FLOAT,
+    cloud_cover_low_pct          FLOAT,
+    cloud_cover_mid_pct          FLOAT,
+    cloud_cover_high_pct         FLOAT,
+    temperature_2m_c             FLOAT,
+    wind_speed_10m_ms            FLOAT,
+    wind_direction_10m_deg       FLOAT,
+    precipitation_mm             FLOAT,
+    weather_code                 INTEGER,
+    sunshine_duration_s          FLOAT,
+    is_day                       BOOLEAN,
+    model_id                     VARCHAR(32) DEFAULT 'best_match',
+    source_type                  VARCHAR(32) DEFAULT 'api',
+    source_batch_id              UUID REFERENCES ingest_batch(batch_id),
+    source_api_endpoint          TEXT,
+    source_device_id             VARCHAR(64),
+    ingested_at                  TIMESTAMPTZ DEFAULT NOW(),
+    created_at                   TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(forecast_run_at, valid_at, site_id)
+);
+
+CREATE INDEX idx_forecast_valid_at ON fact_weather_forecast(valid_at);
+CREATE INDEX idx_forecast_run      ON fact_weather_forecast(forecast_run_at);
+CREATE INDEX idx_forecast_site     ON fact_weather_forecast(site_id);
+CREATE INDEX idx_forecast_horizon  ON fact_weather_forecast(horizon_hours);
+CREATE INDEX idx_forecast_batch    ON fact_weather_forecast(source_batch_id);
+```
 ```
 
 ### fact_solar_hourly
@@ -263,13 +321,16 @@ CREATE TABLE fact_solar_hourly (
     source_batch_id     UUID REFERENCES ingest_batch(batch_id),
     source_api_endpoint TEXT,
     source_device_id    VARCHAR(64),
+    datasource_id       INTEGER REFERENCES datasource(id),
     ingested_at         TIMESTAMPTZ DEFAULT NOW(),
     created_at          TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(source_batch_id, ts)
+    UNIQUE(source_batch_id, ts),
+    UNIQUE(datasource_id, ts)
 );
 
 CREATE INDEX idx_solar_hourly_ts    ON fact_solar_hourly(ts);
 CREATE INDEX idx_solar_hourly_batch ON fact_solar_hourly(source_batch_id);
+CREATE INDEX idx_solar_hourly_datasource ON fact_solar_hourly(datasource_id);
 ```
 
 ### fact_solar_daily
@@ -285,13 +346,16 @@ CREATE TABLE fact_solar_daily (
     source_batch_id     UUID REFERENCES ingest_batch(batch_id),
     source_api_endpoint TEXT,
     source_device_id    VARCHAR(64),
+    datasource_id       INTEGER REFERENCES datasource(id),
     ingested_at         TIMESTAMPTZ DEFAULT NOW(),
     created_at          TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(source_batch_id, ts)
+    UNIQUE(source_batch_id, ts),
+    UNIQUE(datasource_id, ts)
 );
 
 CREATE INDEX idx_solar_daily_ts    ON fact_solar_daily(ts);
 CREATE INDEX idx_solar_daily_batch ON fact_solar_daily(source_batch_id);
+CREATE INDEX idx_solar_daily_datasource ON fact_solar_daily(datasource_id);
 ```
 
 ### fact_solar_monthly
@@ -307,13 +371,16 @@ CREATE TABLE fact_solar_monthly (
     source_batch_id     UUID REFERENCES ingest_batch(batch_id),
     source_api_endpoint TEXT,
     source_device_id    VARCHAR(64),
+    datasource_id       INTEGER REFERENCES datasource(id),
     ingested_at         TIMESTAMPTZ DEFAULT NOW(),
     created_at          TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(source_batch_id, ts)
+    UNIQUE(source_batch_id, ts),
+    UNIQUE(datasource_id, ts)
 );
 
 CREATE INDEX idx_solar_monthly_ts    ON fact_solar_monthly(ts);
 CREATE INDEX idx_solar_monthly_batch ON fact_solar_monthly(source_batch_id);
+CREATE INDEX idx_solar_monthly_datasource ON fact_solar_monthly(datasource_id);
 ```
 
 ---
@@ -325,7 +392,8 @@ Each staging table mirrors its target fact table and adds validation tracking co
 ```sql
 -- Pattern applies to all staging tables:
 -- staging_energy_hourly, staging_energy_daily,
--- staging_environmental_metrics, staging_dairy_production
+-- staging_environmental_metrics, staging_dairy_production,
+-- staging_weather_forecast
 
 CREATE TABLE staging_energy_hourly (
     staging_id        SERIAL PRIMARY KEY,
@@ -522,6 +590,7 @@ MODEL_REGISTRY: Dict[str, type[BaseRecord]] = {
     'energy_daily': EnergyDailyRecord,
     'environmental_metrics': EnvironmentalMetricsRecord,
     'dairy_production': DairyProductionRecord,
+    'weather_forecast': WeatherForecastRecord,
     'solar_hourly': SolarHourlyRecord,
     'solar_daily': SolarDailyRecord,
     'solar_monthly': SolarMonthlyRecord,
@@ -537,11 +606,15 @@ MODEL_REGISTRY: Dict[str, type[BaseRecord]] = {
 | `fact_energy_hourly` | `(ts)` | Time-range queries |
 | `fact_energy_hourly` | `(source_type, source_device_id)` | Device-filtered queries |
 | `fact_energy_hourly` | `(source_batch_id)` | Batch lookup |
-| `fact_energy_daily` | same pattern as hourly | — |
+| `fact_energy_hourly` | `(datasource_id)` | Datasource-scoped deduplication and filtering |
+| `fact_energy_daily` | same pattern as hourly plus `(datasource_id)` | Time, source, batch, and datasource lookups |
 | `environmental_metrics` | `(timestamp)` | Time-range queries |
 | `environmental_metrics` | `(source_type, source_device_id)` | Station-filtered queries |
+| `environmental_metrics` | `(source_batch_id)`, `(datasource_id)` | Batch and datasource lookups |
 | `dairy_production` | `(production_date)` | Date-based queries |
-| `fact_solar_*` | `(ts)`, `(source_batch_id)` | Time + batch queries |
+| `dairy_production` | `(source_type, source_device_id)`, `(source_batch_id)`, `(datasource_id)` | Source, batch, and datasource lookups |
+| `fact_weather_forecast` | `(valid_at)`, `(forecast_run_at)`, `(site_id)`, `(horizon_hours)`, `(source_batch_id)` | Forecast browsing and run comparison |
+| `fact_solar_*` | `(ts)`, `(source_batch_id)`, `(datasource_id)` | Time, batch, and datasource queries |
 | `staging_*` | `(batch_id)` | Batch processing |
 | `staging_*` | `(is_valid, loaded_to_final)` | Load processing |
 | `pipeline_execution` | `(ingest_batch_id)` | Execution lookup |
@@ -588,6 +661,8 @@ Managed by Alembic (`alembic/versions/`). Filenames follow `YYYYMMDD_HHMM_<descr
 | 004 | `20260316_1700_…_add_composite_unique_constraints.py` | Composite UNIQUE constraints on fact tables |
 | 005 | `20260318_1400_…_add_site_table.py` | site table + FK from datasource → site |
 | 006 | `20260319_1000_…_add_solar_tables.py` | fact_solar_hourly, fact_solar_daily, fact_solar_monthly |
+| 007 | `20260407_0900_…_add_weather_forecast_tables.py` | fact_weather_forecast, staging_weather_forecast |
+| 008 | `20260426_1200_…_add_datasource_id_to_fact_tables.py` | datasource_id FKs, indexes, and datasource-scoped unique constraints on fact tables |
 
 To apply all migrations:
 ```bash

@@ -297,6 +297,103 @@ Get environmental data statistics.
 
 ---
 
+## Forecast Endpoints
+
+All endpoints require `X-API-Key`.
+
+### `GET /api/v1/forecast/latest`
+
+Return all hourly slots from the most recent forecast run.
+
+**Query Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `site_id` | int | No | Filter by site ID (default: `1`) |
+
+**Response:**
+```json
+[
+  {
+    "id": 101,
+    "forecast_run_at": "2026-05-15T09:00:00Z",
+    "valid_at": "2026-05-15T10:00:00Z",
+    "horizon_hours": 1,
+    "site_id": 1,
+    "shortwave_radiation_wm2": 512.3,
+    "direct_radiation_wm2": 301.4,
+    "direct_normal_irradiance_wm2": 640.8,
+    "diffuse_radiation_wm2": 120.2,
+    "global_tilted_irradiance_wm2": 590.1,
+    "cloud_cover_pct": 22.0,
+    "cloud_cover_low_pct": 10.0,
+    "cloud_cover_mid_pct": 18.0,
+    "cloud_cover_high_pct": 35.0,
+    "temperature_2m_c": 24.5,
+    "wind_speed_10m_ms": 4.2,
+    "wind_direction_10m_deg": 185.0,
+    "precipitation_mm": 0.0,
+    "weather_code": 1,
+    "sunshine_duration_s": 3600.0,
+    "is_day": true,
+    "model_id": "best_match",
+    "source_batch_id": "550e8400-e29b-41d4-a716-446655440010",
+    "source_device_id": null,
+    "ingested_at": "2026-05-15T09:01:00Z"
+  }
+]
+```
+
+### `GET /api/v1/forecast/history`
+
+Query stored forecast history by valid-time window. Use `forecast_run_at` to compare a specific run against later runs for the same forecast horizon.
+
+**Query Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `valid_at_start` | datetime | Yes | Start of valid-time window (inclusive) |
+| `valid_at_end` | datetime | Yes | End of valid-time window (inclusive) |
+| `site_id` | int | No | Filter by site ID (default: `1`) |
+| `forecast_run_at` | datetime | No | Restrict to a specific forecast run timestamp |
+| `page` | int | No | Page number (default: 1) |
+| `page_size` | int | No | Records per page (default: 100, max: 1000) |
+
+**Example Request:**
+```
+GET /api/v1/forecast/history?valid_at_start=2026-05-15T00:00:00Z&valid_at_end=2026-05-16T23:00:00Z&site_id=1&page=1&page_size=48
+X-API-Key: cei-inoe-dev-key-2026
+```
+
+**Response:**
+```json
+{
+  "data": [
+    {
+      "id": 101,
+      "forecast_run_at": "2026-05-15T09:00:00Z",
+      "valid_at": "2026-05-15T10:00:00Z",
+      "horizon_hours": 1,
+      "site_id": 1,
+      "shortwave_radiation_wm2": 512.3,
+      "temperature_2m_c": 24.5,
+      "wind_speed_10m_ms": 4.2,
+      "precipitation_mm": 0.0,
+      "model_id": "best_match",
+      "source_batch_id": "550e8400-e29b-41d4-a716-446655440010",
+      "source_device_id": null,
+      "ingested_at": "2026-05-15T09:01:00Z"
+    }
+  ],
+  "total": 48,
+  "page": 1,
+  "page_size": 48,
+  "total_pages": 1
+}
+```
+
+---
+
 ## Dairy Endpoints
 
 All endpoints require `X-API-Key`.
@@ -395,7 +492,7 @@ Get datasources with optional filtering.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `data_type` | string | No | Filter by type: `energy`, `weather`, `dairy`, `pv` |
+| `data_type` | string | No | Filter by type: `energy`, `weather`, `dairy`, `pv`, `forecast` |
 | `source_category` | string | No | Filter by category: `device`, `file`, `api`, `manual` |
 | `status` | string | No | Filter by status: `active`, `inactive`, `deprecated` |
 | `page` | int | No | Page number (default: 1) |

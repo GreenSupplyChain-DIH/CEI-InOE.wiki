@@ -1,25 +1,26 @@
 # CEI-InOE Documentation
 
-Welcome to the CEI-InOE project wiki. CEI-InOE is an agricultural/dairy farm data ingestion and analytics platform that collects energy, environmental, solar, and dairy production data from multiple sources and exposes it via a REST API.
+Welcome to the CEI-InOE project wiki. CEI-InOE is an agricultural/dairy farm data ingestion and analytics platform that collects energy, environmental sensor data, weather forecasts, solar generation, and dairy production data from multiple sources and exposes it via a REST API.
 
 ---
 
 ## Platform Overview
 
 ```
-External Sources                 Ingestor                  Storage              API
-─────────────────                ─────────────────────     ──────────────────   ────────────
-Tago.io (energy)    ──────────▶  Connectors + Pipeline ──▶  PostgreSQL 16    ──▶  FastAPI
-Airbeld (weather)               (ETL, staging, load)        (fact/staging/      (REST)
-FusionSolar (PV)                                             metadata tables)
-CSV / XLSX files
+External Sources                   Ingestor                  Storage              API
+─────────────────                  ─────────────────────     ──────────────────   ────────────
+Tago.io (energy)      ──────────▶  Connectors + Pipeline ──▶  PostgreSQL 16    ──▶  FastAPI
+Airbeld (environmental)           (ETL, staging, load)        (fact/staging/      (REST)
+Open-Meteo (forecast)                                           metadata tables)
+FusionSolar (PV)
+CSV / XLSX / Delaval files
 ```
 
 Two long-running services share a single PostgreSQL 16 database:
 
 | Service | Purpose |
 |---------|---------|
-| **`ingestor/`** | Pulls data from external APIs and watches `/data/incoming` for CSV/XLSX uploads; runs ETL pipelines concurrently via a thread worker pool |
+| **`ingestor/`** | Pulls data from external APIs and watches `/data/incoming` for CSV/XLSX uploads, including Delaval dairy exports; runs ETL pipelines concurrently via a thread worker pool |
 | **`api/`** | FastAPI REST service for querying the data warehouse; read-only, protected by `X-API-Key` |
 
 A **`shared/`** Python package contains the SQLAlchemy ORM models and Pydantic schemas used by both services.
@@ -43,6 +44,7 @@ A **`shared/`** Python package contains the SQLAlchemy ORM models and Pydantic s
 ### Operations
 | Page | Description |
 |------|-------------|
+| [[Deployment-Guide]] | Docker Compose deployment, environment configuration, and operational checks |
 | [[Schema-Change-Guide]] | Step-by-step guide for adding columns, tables, and views safely |
 | [[Migration-Guide]] | Flyway → Alembic migration history and procedures |
 
