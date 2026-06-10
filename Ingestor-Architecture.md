@@ -385,12 +385,13 @@ ingestor/
 | `TAGO_ENABLED` | `true` | Enable Tago.io connector |
 | `TAGO_API_URL` | `https://api.tago.io` | Tago.io base URL |
 | `TAGO_POLL_INTERVAL` | `3600` | Tago polling interval (seconds) |
-| `TAGO_LOOKBACK_DAYS` | `7` | Tago lookback if no cursor |
+| `TAGO_LOOKBACK_DAYS` | `180` | Tago lookback if no cursor |
+| `TAGO_DEFAULT_QTY` | `100000` | Tago max records per request |
 | `AIRBELD_API_URL` | — | Airbeld API base URL |
 | `AIRBELD_EMAIL` | — | Airbeld account email |
 | `AIRBELD_PASSWORD` | — | Airbeld account password |
 | `AIRBELD_POLL_INTERVAL` | `43200` | Airbeld polling interval (seconds) |
-| `AIRBELD_LOOKBACK_DAYS` | `7` | Airbeld lookback if no cursor |
+| `AIRBELD_LOOKBACK_DAYS` | `180` | Airbeld lookback if no cursor |
 | `FUSIONSOLAR_ENABLED` | `true` | Enable FusionSolar connector |
 | `FUSIONSOLAR_API_URL` | `https://intl.fusionsolar.huawei.com/thirdData` | FusionSolar API URL |
 | `FUSIONSOLAR_USER` | — | FusionSolar username |

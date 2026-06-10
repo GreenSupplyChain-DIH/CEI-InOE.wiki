@@ -104,7 +104,7 @@ Retrieve hourly energy consumption data.
 |-----------|------|----------|-------------|
 | `start_date` | date | Yes | Start date (inclusive) |
 | `end_date` | date | Yes | End date (inclusive) |
-| `datasource_id` | int | No | Filter by datasource ID |
+| `datasource_id` | int | Yes | Filter by datasource ID |
 | `page` | int | No | Page number (default: 1) |
 | `page_size` | int | No | Records per page (default: 100, max: 1000) |
 
@@ -125,6 +125,7 @@ X-API-Key: cei-inoe-dev-key-2026
       "source_type": "api",
       "source_batch_id": "550e8400-e29b-41d4-a716-446655440000",
       "source_device_id": "68f1fb6546b86e0009bf15bb",
+      "datasource_id": 3,
       "ingested_at": "2026-02-07T23:05:00Z"
     }
   ],
@@ -152,6 +153,7 @@ Retrieve daily energy consumption data.
       "source_type": "csv",
       "source_batch_id": "550e8400-e29b-41d4-a716-446655440000",
       "source_device_id": "68f1fb6546b86e0009bf15bb",
+      "datasource_id": 3,
       "ingested_at": "2026-02-08T00:00:00Z"
     }
   ],
@@ -170,7 +172,7 @@ Get the most recent hourly energy reading.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `datasource_id` | int | No | Filter by datasource ID |
+| `datasource_id` | int | Yes | Filter by datasource ID |
 
 **Response:**
 ```json
@@ -181,6 +183,7 @@ Get the most recent hourly energy reading.
   "source_type": "api",
   "source_batch_id": "550e8400-e29b-41d4-a716-446655440000",
   "source_device_id": "68f1fb6546b86e0009bf15bb",
+  "datasource_id": 3,
   "ingested_at": "2026-02-19T10:05:00Z"
 }
 ```
@@ -219,6 +222,7 @@ Retrieve environmental metrics records.
 |-----------|------|----------|-------------|
 | `start_date` | date | Yes | Start date (inclusive) |
 | `end_date` | date | Yes | End date (inclusive) |
+| `datasource_id` | int | Yes | Filter by datasource ID |
 | `source_device_id` | string | No | Filter by originating device ID |
 | `page` | int | No | Page number (default: 1) |
 | `page_size` | int | No | Records per page (default: 100, max: 1000) |
@@ -242,6 +246,7 @@ Retrieve environmental metrics records.
       "source_type": "api",
       "source_batch_id": "550e8400-e29b-41d4-a716-446655440002",
       "source_device_id": "airbeld_1236",
+      "datasource_id": 5,
       "ingested_at": "2026-02-07T14:05:00Z"
     }
   ],
@@ -255,6 +260,12 @@ Retrieve environmental metrics records.
 ### `GET /api/v1/environmental/latest`
 
 Get the most recent environmental reading.
+
+**Query Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `datasource_id` | int | Yes | Filter by datasource ID |
 
 **Response:**
 ```json
@@ -273,6 +284,7 @@ Get the most recent environmental reading.
   "source_type": "api",
   "source_batch_id": "550e8400-e29b-41d4-a716-446655440002",
   "source_device_id": "airbeld_1236",
+  "datasource_id": 5,
   "ingested_at": "2026-02-19T10:35:00Z"
 }
 ```
@@ -408,6 +420,7 @@ Get dairy production records.
 |-----------|------|----------|-------------|
 | `start_date` | date | No | Start date (inclusive) |
 | `end_date` | date | No | End date (inclusive) |
+| `datasource_id` | int | Yes | Filter by datasource ID |
 | `page` | int | No | Page number (default: 1) |
 | `page_size` | int | No | Records per page (default: 100, max: 1000) |
 
@@ -428,6 +441,7 @@ Get dairy production records.
       "source_type": "csv",
       "source_batch_id": "550e8400-e29b-41d4-a716-446655440001",
       "source_device_id": null,
+      "datasource_id": 2,
       "ingested_at": "2026-02-08T06:00:00Z"
     }
   ],
@@ -441,6 +455,12 @@ Get dairy production records.
 ### `GET /api/v1/dairy/latest`
 
 Get the most recent dairy production record.
+
+**Query Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `datasource_id` | int | Yes | Filter by datasource ID |
 
 **Response:**
 ```json
@@ -457,6 +477,7 @@ Get the most recent dairy production record.
   "source_type": "csv",
   "source_batch_id": "550e8400-e29b-41d4-a716-446655440001",
   "source_device_id": null,
+  "datasource_id": 2,
   "ingested_at": "2026-02-19T06:00:00Z"
 }
 ```
