@@ -138,26 +138,55 @@ X-API-Key: cei-inoe-dev-key-2026
 
 ### `GET /api/v1/energy/daily`
 
-Retrieve daily energy consumption data.
+Retrieve daily energy consumption aggregated from hourly readings. This replaces
+the previous response based on stored daily records and is a breaking change.
 
-**Query Parameters:** Same as `/hourly`.
+**Query Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `start_date` | date | Yes | Start date (inclusive) |
+| `end_date` | date | Yes | End date (inclusive); at most 366 days including both dates |
+| `datasource_id` | int | No | Filter by datasource ID |
+| `page` | int | No | Page number (default: 1) |
+| `page_size` | int | No | Records per page (default: 100, max: 1000) |
+
+Results include only online energy datasources accessible to the caller, even
+when a datasource is specified explicitly. An unauthorized datasource returns
+404; a nonexistent, offline, or non-energy datasource yields an empty page.
+Without a filter, each eligible datasource has one row per requested day.
+Results are ordered by date descending, then datasource ID ascending. `total`
+counts datasource/day rows, including missing days.
+
+Each day uses the calendar date of the stored timestamp without timezone
+conversion. `energy_kwh` sums all available hourly readings, including multiple
+readings in one hour. `coverage_percent` is the number of distinct stored
+clock-hour buckets divided by 24, multiplied by 100. `quality` is `complete`
+for 24 buckets, `partial` for 1–23, and `missing` for none. Missing days have
+null energy and zero coverage. The fixed 24-hour denominator does not adjust
+for daylight-saving transitions. Hourly facts without a `datasource_id` are
+excluded.
 
 **Response:**
 ```json
 {
   "data": [
     {
-      "energy_id": 456,
+      "datasource_id": 3,
       "ts": "2026-02-07",
       "energy_kwh": 125.45,
-      "source_type": "csv",
-      "source_batch_id": "550e8400-e29b-41d4-a716-446655440000",
-      "source_device_id": "68f1fb6546b86e0009bf15bb",
+      "quality": "complete",
+      "coverage_percent": 100.0
+    },
+    {
       "datasource_id": 3,
-      "ingested_at": "2026-02-08T00:00:00Z"
+      "ts": "2026-02-06",
+      "energy_kwh": null,
+      "quality": "missing",
+      "coverage_percent": 0.0
     }
   ],
-  "total": 30,
+  "total": 2,
   "page": 1,
   "page_size": 100,
   "total_pages": 1
